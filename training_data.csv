@@ -1,0 +1,65 @@
+description,category
+VPN connection fails every morning,Network
+Cannot access company VPN from home,Network
+WiFi keeps disconnecting during calls,Network
+Office internet is extremely slow,Network
+Network connection drops repeatedly,Network
+Unable to reach intranet over ethernet,Network
+Wireless access point is unavailable,Network
+DNS lookup fails for internal websites,Network
+VPN tunnel will not establish,Network
+Ethernet cable connected but no internet,Network
+Unable to connect to office wireless network,Network
+Network latency makes video calls unusable,Network
+Internet connection timed out,Network
+Corporate proxy blocks network requests,Network
+Router connection unavailable,Network
+Remote desktop fails due to network timeout,Network
+Laptop battery does not charge,Hardware
+Monitor screen flickers constantly,Hardware
+Keyboard keys are not responding,Hardware
+Mouse stopped working,Hardware
+Laptop fan makes loud noise,Hardware
+Computer will not power on,Hardware
+External monitor has no display,Hardware
+Laptop charging adapter is broken,Hardware
+USB port does not detect devices,Hardware
+Printer has a paper jam,Hardware
+Webcam is physically damaged,Hardware
+Headset microphone is broken,Hardware
+Laptop overheats and shuts down,Hardware
+Hard drive makes clicking sound,Hardware
+Docking station not detecting monitor,Hardware
+Laptop screen is cracked,Hardware
+Excel crashes when opening spreadsheet,Software
+Application freezes during startup,Software
+Unable to install approved software,Software
+Browser crashes repeatedly,Software
+Outlook application will not open,Software
+Software update failed with error,Software
+Word document application hangs,Software
+Teams desktop app stops responding,Software
+Antivirus software update is failing,Software
+PDF reader cannot open documents,Software
+Python installation reports package error,Software
+Application license activation failed,Software
+Operating system update stuck,Software
+Database client application crashes,Software
+Spreadsheet formulas display errors,Software
+New software installation fails,Software
+Forgot my account password,Access
+Account is locked after login attempts,Access
+Need permission to shared folder,Access
+Cannot sign in to company email,Access
+Multi factor authentication code not received,Access
+New employee needs system access,Access
+Password reset link has expired,Access
+Access denied to payroll portal,Access
+Request permission for project repository,Access
+User account disabled unexpectedly,Access
+Unable to authenticate with company credentials,Access
+Need access to finance dashboard,Access
+Login rejected after password change,Access
+Missing permissions to open shared documents,Access
+Cannot access restricted application account,Access
+Authentication token expired,Access
