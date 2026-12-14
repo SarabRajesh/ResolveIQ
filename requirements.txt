@@ -3,3 +3,8 @@ mysql-connector-python>=9,<10
 scikit-learn>=1.5,<2
 pandas>=2,<3
 pytest>=8,<10
+
+
+
+certifi
+keyring

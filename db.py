@@ -5,7 +5,8 @@ from logic import TRANSITIONS, validate_ticket
 
 
 # Local Mac setup: always use the original MySQL socket and macOS Keychain.
-from keyring.backends.macOS import Keyring
+import os
+import certifi
 
 SERVICE = 'ResolveIQ local MySQL'
 USER = 'resolveiq_app'
@@ -20,10 +21,19 @@ def connect_with_password(password):
 
 @contextmanager
 def connection():
-    password = Keyring().get_password(SERVICE, USER)
-    if not password:
-        raise mysql.connector.Error('Run setup_db.py to save your database password.')
-    conn = connect_with_password(password)
+    if os.getenv('DB_MODE') == 'cloud':
+        conn = mysql.connector.connect(
+            host=os.environ['DB_HOST'], port=int(os.getenv('DB_PORT', '4000')),
+            user=os.environ['DB_USER'], password=os.environ['DB_PASSWORD'],
+            database=os.getenv('DB_NAME', 'resolveiq'),
+            ssl_ca=certifi.where(), ssl_verify_cert=True,
+            ssl_verify_identity=True, connection_timeout=10)
+    else:
+        from keyring.backends.macOS import Keyring
+        password = Keyring().get_password(SERVICE, USER)
+        if not password:
+            raise mysql.connector.Error('Run setup_db.py to save your database password.')
+        conn = connect_with_password(password)
     try:
         yield conn
         conn.commit()
@@ -90,3 +100,4 @@ def report():
             SUM(CASE WHEN t.status = 'Resolved' THEN 1 ELSE 0 END) AS resolved
             FROM categories c LEFT JOIN tickets t ON c.category_id = t.category_id
             GROUP BY c.category_id, c.name ORDER BY total DESC''')
+
