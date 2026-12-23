@@ -1,10 +1,17 @@
 """Verify the local database password before saving it in macOS Keychain."""
 from getpass import getpass
 import mysql.connector
-from db import Keyring, SERVICE, USER, connect_with_password, categories
+import os
+import sys
+from db import SERVICE, USER, connect_with_password, categories
 
 
 def main():
+    if sys.platform != 'darwin' or os.getenv('DB_MODE', 'local') != 'local':
+        print('Keychain setup is for local MySQL on macOS only. For the demo, see README.md.')
+        return 1
+    from keyring.backends.macOS import Keyring
+
     password = getpass('Enter the latest resolveiq_app password: ')
     try:
         with connect_with_password(password) as conn:
