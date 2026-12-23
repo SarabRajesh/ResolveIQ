@@ -4,11 +4,41 @@ from datetime import datetime
 import pandas as pd
 import streamlit as st
 import mysql.connector
-import db
+import os
+import sys
 from classifier import train_model
 from logic import priority, validate_ticket, TRANSITIONS
 
 st.set_page_config(page_title='ResolveIQ | Service desk', layout='wide', initial_sidebar_state='expanded')
+mode = os.getenv("DB_MODE", "local")
+if mode == "demo":
+    from demo_desk import DemoDesk
+
+    if "demo_desk" not in st.session_state:
+        st.session_state.demo_desk = DemoDesk()
+    db = st.session_state.demo_desk
+    st.info("Demo • Use fictional details. Reload the page to reset your tickets.")
+elif mode in {"local", "cloud"}:
+    import db
+
+    if mode == "local" and sys.platform != "darwin":
+        st.error("Local MySQL uses macOS Keychain. Try DB_MODE=demo as shown in the README.")
+        st.stop()
+    if mode == "cloud":
+        if any(not os.getenv(name) for name in ("DB_HOST", "DB_USER", "DB_PASSWORD")):
+            st.error("Set DB_HOST, DB_USER and DB_PASSWORD for the cloud connection.")
+            st.stop()
+        try:
+            port = int(os.getenv("DB_PORT", "4000"))
+        except ValueError:
+            port = 0
+        if not 1 <= port <= 65535:
+            st.error("Set DB_PORT to a valid port number between 1 and 65535.")
+            st.stop()
+else:
+    st.error("Set DB_MODE to demo, local or cloud.")
+    st.stop()
+
 st.markdown('''<style>
 :root{--ink:#172331;--muted:#66758a;--line:#e0e5ec;--accent:#2859c5;}
 .stApp{background:#f7f8fa;color:var(--ink);}
@@ -121,7 +151,8 @@ with st.sidebar:
     html('<div class="navlabel">WORKSPACE</div>')
     for label,icon in [('Overview','▦'),('Incidents','☷'),('New incident','＋'),('Reports','▥')]:
         st.button(f'{icon}  {label}', key='nav_'+label, type='primary' if st.session_state.page==label else 'secondary', use_container_width=True,on_click=navigate,args=(label,))
-    html('<div class="navlabel">ENVIRONMENT</div><div class="workspace"><strong>Local workspace</strong>Demo records only</div>')
+    workspace = {"demo": "Temporary demo", "local": "Local MySQL", "cloud": "Cloud MySQL"}[mode]
+    html(f'<div class="navlabel">ENVIRONMENT</div><div class="workspace"><strong>{workspace}</strong>Demo records only</div>')
     st.caption('ResolveIQ · Service desk prototype')
 
 page=st.session_state.page

@@ -1,5 +1,5 @@
 # ResolveIQ — manual acceptance tests
-Use fictional employee data only. These tests create one test incident and change its status; they do not delete records. Record the starting dashboard totals first. The automated launcher checks the original nine unit tests, read-only database consistency and synthetic ML evaluation, not browser interactions.
+Use fictional employee data only. These tests create one test incident and change its status; they do not delete records. Record the starting dashboard totals first. The macOS test launcher checks the Python suite, read-only database consistency and synthetic ML evaluation. Use the steps below to verify the actual app with a local MySQL database. For the temporary demo, follow the five steps in the README instead.
 
 | Test | Action | Expected |
 |---|---|---|

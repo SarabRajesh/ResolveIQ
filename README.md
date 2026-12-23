@@ -1,21 +1,57 @@
 # ResolveIQ
 
-A small IT service desk prototype built with Python, MySQL, Streamlit and scikit-learn. Employees can submit a complaint, review a suggested category and track ticket status. The queue records status changes, and the overview shows category counts.
+Try an IT service desk with fictional incidents. Describe an issue, review the suggested category, assign a priority and follow the ticket through resolution. The app uses Streamlit, Python and a small scikit-learn model.
 
-## Run on macOS (VS Code terminal)
+## Try the demo without a database
 
-Prerequisites: Python 3.11 or 3.12, MySQL 8+, and the MySQL command-line client. If you already have MySQL installed, start your existing server. If you use Homebrew and have no MySQL installation, install it with `brew install mysql` and start with `brew services start mysql`. Do not install a second server unnecessarily.
+Use Python 3.11 or 3.12. Open a terminal in the folder containing `app.py`. Use fictional names and tickets only. The demo stores changes in the current browser session. A full page reload starts over.
 
-1. Extract the ZIP and open the ResolveIQ folder in VS Code.
-2. In Terminal, run:
+**macOS or Linux**
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
+DB_MODE=demo python -m streamlit run app.py --server.address 127.0.0.1
 ```
 
-3. Create the database using your MySQL administrator account. The `-p` flag prompts for its password (press Enter if your local root account has no password).
+**Windows PowerShell**
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+$env:DB_MODE = "demo"
+.\.venv\Scripts\python.exe -m streamlit run app.py --server.address 127.0.0.1
+```
+
+Open the local URL printed in the terminal. Press Ctrl+C in the terminal to stop the app. The Python connector is installed with the other libraries. The demo needs no MySQL server, password or API key.
+
+### Follow a ticket from start to finish
+
+1. **Overview** opens with three fictional tickets. One is resolved.
+2. Select **New incident**. Enter `Demo D` and `VPN connection fails every morning`. Check the suggested category and correct it if needed.
+3. Select **Company** and **Work stopped**. The priority should be **Critical**. Submit the incident.
+4. In **Incidents**, open **INC-0004**. Save **In progress** and then **Resolved**. Look for two entries in the activity history.
+5. Check **Reports**. You should see four tickets in total, two resolved and a 50% resolution rate.
+
+If a step fails, [open an issue](https://github.com/SarabRajesh/ResolveIQ/issues/new/choose) with the step number, expected outcome and what appeared. Remove all personal data, secrets and private logs.
+
+## Testing and contributions
+
+After installation, use the virtual environment's Python to run the tests. The automated suite exercises the priority rules, input validation, ticket history, classifier, demo screens and simulated Keychain setup. A live MySQL connection and a Mac are unnecessary for these tests.
+
+```bash
+python -m pytest -q
+python classifier.py
+```
+
+On Windows use `.\.venv\Scripts\python.exe` in place of `python`. For changes, include a regression test or steps to reproduce the behavior. The workflow in `.github/workflows/tests.yml` checks Python 3.11 and 3.12 on pull requests and on pushes to main.
+
+## Optional persistent storage on macOS
+
+The default local mode uses MySQL 8+, the MySQL command-line client and macOS Keychain. Install the Python packages using the instructions above. Start your MySQL server and confirm it uses the socket `/tmp/mysql.sock` expected by `db.py`. Use a separate development database with fictional data.
+
+Create the database using your MySQL administrator account. The `-p` flag prompts for its password (press Enter if your local root account has no password).
 
 ```bash
 mysql -u root -p < schema.sql
@@ -36,49 +72,21 @@ If this account already exists, use its existing password or change it with your
 mysql -u root -p < seed.sql
 ```
 
-4. In the same terminal, configure the app password without typing it into shell history (macOS default zsh):
-
-```zsh
-read -s 'DB_PASSWORD?MySQL app password: '
-export DB_PASSWORD
-export DB_USER=resolveiq_app
-python -m streamlit run app.py --server.address 127.0.0.1
-```
-
-Open http://localhost:8501 in your browser. Stop with Ctrl+C. Repeat the password setup in a new terminal session. Optional environment variables: DB_HOST (default 127.0.0.1), DB_PORT (default 3306).
-
-## Demonstration
-
-1. Open New ticket. Enter a fictional employee name and `Cannot access company VPN from home`.
-2. Review the predicted Network category, choose impact and urgency, and submit.
-3. Open Ticket queue, select your ticket, change status to In progress, then Resolved.
-4. Review history and return to Overview. Counts come from the database.
-
-## Files
-
-- `app.py`: three Streamlit screens.
-- `logic.py`: input validation, priority calculation and allowed status changes.
-- `db.py`: parameterized SQL, transactions and database connection.
-- `classifier.py`: TF-IDF and logistic regression pipeline.
-- `training_data.csv`: 64 manually constructed synthetic complaints, four categories.
-- `schema.sql`: three related database tables.
-- `seed.sql`: three fictional demo tickets.
-- `queries.sql`: ten SQL interview practice queries (MySQL 8+, mostly portable SQL).
-- `tests/test_logic.py`: nine tests for priority, validation, transitions and classifier smoke behavior.
-
-## Learn and verify
+With the virtual environment active, run the setup command once to verify the application account and save its password in macOS Keychain. Run it again after changing that password.
 
 ```bash
-python -m pytest -q
-python classifier.py
+DB_MODE=local python setup_db.py
+DB_MODE=local python -m streamlit run app.py --server.address 127.0.0.1
 ```
 
-The classifier uses a stratified 75/25 train/test split for its report, then the app trains on all 64 examples. The holdout is small and synthetic; do not claim real-world model accuracy. The model always suggests one of four known categories; users can override it or choose Other. It is not a generative AI model.
+For manual database checks see [TEST_GUIDE.md](TEST_GUIDE.md). Use the persistence test only in MySQL mode. Demo data resets when the session ends.
 
-## Limitations
+## Existing cloud database option
 
-This is a local educational prototype, not a production service. There is no login or role-based access, so keep the application bound to localhost and use fictional data. No real employee records, cloud deployment, external AI APIs, or automated engineer assignment are included. Before exposing it publicly, implement authentication, authorization, privacy controls and secure database configuration. The core tests and Python syntax were checked in the build environment; the full Streamlit/MySQL integration needs verification on your machine.
+An already configured MySQL-compatible database with the ResolveIQ tables can be selected with `DB_MODE=cloud`. Supply `DB_HOST`, `DB_USER` and `DB_PASSWORD` through private environment settings. Set `DB_NAME` and `DB_PORT` if they differ from the defaults of `resolveiq` and `4000`. Keep credentials out of the repository. This mode uses the certificate and hostname checks in `db.py`.
 
-## Interview preparation
+## Scope and limitations
 
-Explain why categories are separate from tickets (foreign key and reduced repetition), why parameterized queries protect against injection, why status and history updates use one transaction, how impact × urgency determines priority, how TF-IDF represents text, why logistic regression works for classification, and why synthetic test results are limited. Recreate the priority function and write three joins without looking at the source. Only claim features you have personally run and understood.
+- The app is an educational prototype without sign-in or per-user permissions. Keep it local and use fictional records. Never use real support data in the demo or issue reports.
+- The classifier learns from 64 synthetic examples across four categories. Its small synthetic test set cannot establish real-world accuracy. Review predictions manually or select **Other**.
+- A successful demo run verifies the temporary workflow. Test persistent storage separately before relying on it.
