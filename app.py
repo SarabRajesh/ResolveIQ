@@ -236,7 +236,13 @@ try:
         st.subheader('Category breakdown')
         if report:
             frame=pd.DataFrame(report); frame['total']=pd.to_numeric(frame['total']); frame['resolved']=pd.to_numeric(frame['resolved']); frame['active']=frame['total']-frame['resolved']; frame['resolution_rate']= (100*frame['resolved']/frame['total'].replace(0,float('nan'))).round(1)
-            st.dataframe(frame.rename(columns={'category':'Category','total':'Total','resolved':'Resolved','active':'Active','resolution_rate':'Resolution rate (%)'}),hide_index=True,use_container_width=True)
+            st.dataframe(
+                frame.rename(columns={
+                    'category': 'Category', 'total': 'Total', 'resolved': 'Resolved',
+                    'active': 'Active', 'resolution_rate': 'Resolution rate (%)',
+                }),
+                hide_index=True, width='stretch', placeholder='N/A',
+            )
             export(frame.to_dict('records'),'report')
         else: st.info('No category data available.')
 except mysql.connector.Error as exc:

@@ -98,3 +98,23 @@ def test_streamlit_demo(monkeypatch):
     assert ui.dataframe[0].value["Total"].sum() == 4
     assert ui.dataframe[0].value["Resolved"].sum() == 2
     connect.assert_not_called()
+
+
+def test_report_distinguishes_empty_categories_from_zero_percent(monkeypatch):
+    monkeypatch.setenv("DB_MODE", "demo")
+    ui = AppTest.from_file(str(APP), default_timeout=30).run()
+    desk = ui.session_state["demo_desk"]
+    number = desk.add_ticket("Demo D", "VPN connection fails", "Network", "Critical")
+    desk.update_status(number, "In progress")
+    desk.update_status(number, "Resolved")
+    ui.button(key="nav_Reports").click().run()
+    assert not ui.exception and not ui.error
+
+    table = ui.dataframe[0]
+    rates = table.value.set_index("Category")["Resolution rate (%)"]
+    assert rates.loc[["Other", "Software"]].isna().all()
+    assert rates["Hardware"] == 0
+    assert rates["Network"] == 50
+    assert rates["Access"] == 100
+    # The placeholder changes the rendered cells while preserving numeric data.
+    assert table.proto.placeholder == "N/A"
