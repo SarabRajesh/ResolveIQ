@@ -1,5 +1,18 @@
 # ResolveIQ
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://resolveiq-sarab.streamlit.app/)
 
+## Try ResolveIQ
+
+Explore ResolveIQ directly in your browser without installation or database configuration.
+
+- Create and manage sample incidents
+- Test automatic ticket classification
+- Explore interactive dashboards
+- Generate CSV reports
+
+[Launch Live Demo](https://resolveiq-sarab.streamlit.app/) | [Submit Feedback](https://github.com/SarabRajesh/ResolveIQ/issues/new?template=feedback.md)
+
+> Please use fictional information only. Demo data resets when you reload the page.
 Try an IT service desk with fictional incidents. Describe an issue, review the suggested category, assign a priority and follow the ticket through resolution. The app uses Streamlit, Python and a small scikit-learn model.
 
 ## Try the demo without a database
